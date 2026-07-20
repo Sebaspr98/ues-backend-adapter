@@ -5,9 +5,10 @@ import com.ues.backend.dto.EstudianteRequest;
 import com.ues.backend.dto.EstudianteResponse;
 import com.ues.backend.model.Estudiante;
 import org.springframework.stereotype.Service;
-import adapter.EstudianteAdapter;
+import com.ues.backend.adapter.EstudianteAdapter;
 import com.ues.backend.dto.EstudianteICCISRequest;
-import external.EstudianteICCIS;
+import com.ues.backend.external.EstudianteICCIS;
+import com.ues.backend.observer.RegistroEstudianteSubject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +47,8 @@ public class EstudianteService {
                 .build();
 
         estudiantes.add(estudiante);
-
+        registroEstudianteSubject.notificarObservers("Nuevo estudiante registrado desde la UES: "
+        + estudiante.getNombre());
         return new EstudianteResponse(
                 estudiante.getId(),
                 estudiante.getNombre(),
@@ -68,7 +70,8 @@ public class EstudianteService {
         Estudiante estudiante = adapter.convertir(estudianteICCIS);
 
         estudiantes.add(estudiante);
-
+        registroEstudianteSubject.notificarObservers("Nuevo estudiante registrado desde el ICCIS: "
+        + estudiante.getNombre());
         return new EstudianteResponse(
                 estudiante.getId(),
                 estudiante.getNombre(),
@@ -76,5 +79,8 @@ public class EstudianteService {
                 estudiante.getPais()
         );
     }
-
+    private final RegistroEstudianteSubject registroEstudianteSubject;
+    public EstudianteService(RegistroEstudianteSubject registroEstudianteSubject) {
+        this.registroEstudianteSubject = registroEstudianteSubject;
+    }
 }
